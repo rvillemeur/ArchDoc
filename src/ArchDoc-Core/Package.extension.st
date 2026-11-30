@@ -25,6 +25,22 @@ Package >> archDocComponentMap [
 ]
 
 { #category : '*ArchDoc-Core' }
+Package >> archDocModel [
+	"Extension of Pharo's Package: what my classes declare — the relations, the uses inferred
+	 from their methods and the graph drawn from both — or nil when no declared project claims
+	 me. A project documenting itself reaches its own declarations through this message, so that
+	 its examples package names no class of this library and keeps loading in an image where
+	 this library is absent.
+
+	 It is the same rule and the same shape as archDocChecker, one altitude below: the model
+	 reads the package, the checker reads the model and says what is wrong with it."
+
+	^ self isDocumentedByThisProject
+		  ifTrue: [ ArchDocModel onPackage: self ]
+		  ifFalse: [ nil ]
+]
+
+{ #category : '*ArchDoc-Core' }
 Package >> archDocProject [
 	"Extension of Pharo's Package: the project I belong to, read as a graph of packages, or nil
 	 when no declared project claims me. A package answers for its own project alone, which is

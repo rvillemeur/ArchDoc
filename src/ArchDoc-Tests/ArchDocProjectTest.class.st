@@ -35,6 +35,26 @@ ArchDocProjectTest >> testADocumentedPackageAnswersACheckerOfItself [
 ]
 
 { #category : 'tests' }
+ArchDocProjectTest >> testADocumentedPackageAnswersAModelOfItself [
+	"The declarations of one package, reached from the package itself, for the same reason as the
+	 checker: an example of a project that documents itself must reach the relations of its own
+	 package without naming a class of this library, or its examples package would stop loading
+	 in an image where this library is absent.
+
+	 ArchDoc-Core declares no relation of its own — this library is read by its fixtures, not by
+	 pragmas on itself — so the model that holds something is the one of ArchDoc-Examples. A
+	 package no declared project claims answers no model, by the same rule as the tabs."
+
+	| core examples kernel |
+	core := Smalltalk packageOrganizer packageNamed: 'ArchDoc-Core'.
+	examples := Smalltalk packageOrganizer packageNamed: 'ArchDoc-Examples'.
+	kernel := Smalltalk packageOrganizer packageNamed: 'Kernel'.
+	self assert: core archDocModel packageName equals: 'ArchDoc-Core'.
+	self deny: examples archDocModel relations isEmpty.
+	self assert: kernel archDocModel isNil
+]
+
+{ #category : 'tests' }
 ArchDocProjectTest >> testADocumentedPackageAnswersTheProjectThatClaimsIt [
 	"The two questions every tab installed on Pharo's own Package class is gated by. A package
 	 of a declared project is entitled to an answer and reads its own project's graph; a package
