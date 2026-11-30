@@ -348,7 +348,79 @@ answers where a package sits.
 
 **Cost: about half a session, as estimated.**
 
-## 7. Acceptance, per unit
+## 7. Phase D — the tabs belong to ArchDoc, not to a project
+
+Written on 2026-11-30, when PharoVulkan was about to be documented beside VectorGraphics in one
+image.
+
+The obstacle was not effort, it was arithmetic. The four project-wide tabs lived on Pharo's own
+`Package` class, as extension methods of `VectorGraphics-Documentation`. A method on `Package`
+exists once in an image. A second documented project defining `Package >> inspectionArchitecture:`
+would therefore not duplicate the tab, it would collide with it: the package loaded last would win,
+and its gate — `self name beginsWith: VGDocumentation packagePrefix` — would answer for the other
+project's packages, or refuse to.
+
+So a project now declares itself and nothing more, and the tabs are ArchDoc's.
+
+### D1 — `ArchDocProject` (done)
+
+An abstract class in `ArchDoc-Core`. A project subclasses it and answers, on the class side,
+`packagePrefix`. The registry is `allSubclasses`, the pattern `ArchDocComponentMap class >> maps`
+already used, so nothing registers and nothing has to be loaded first.
+
+- `projects` sorts longest prefix first, so a project whose prefix extends another's claims its own
+  packages whatever order `allSubclasses` happens to hold.
+- `claiming:` answers the one project that owns a package name, or nil.
+- `declarationRoot` finds the head of the hierarchy by position rather than by name, because
+  `projects` and `claiming:` are sent to a subclass as often as to the abstract class and a
+  subclass's own `allSubclasses` is empty.
+- `claimedPackageNames` puts every package of the image to `claiming:`, so the *Declared projects*
+  view shows the real claim and cannot restate the rule.
+
+### D2 — the gates move to `ArchDoc-Core` (done)
+
+`Package >> isDocumentedByThisProject` asks whether any declared project claims the package;
+`archDocProject` answers that project's package graph, or nil; `archDocComponentMap` was already
+project-independent and moved unchanged.
+
+### D3 — `Where to start` moves to `ArchDoc-Core` (done)
+
+`Package >> inspectionWhereToStart:` and its context. The tab is one line over `ArchDocModel`, and
+it needs no graphics library, so it belongs in the package that needs none.
+
+### D4 — the three Roassal tabs move to `ArchDoc-Roassal` (done)
+
+*Neighbours*, *Components* and *Architecture* with their context methods. Titles and presentation
+order are unchanged: 80, 85, 90, 95.
+
+### D5 — VectorGraphics declares itself (done)
+
+`VGDocumentation` subclasses `ArchDocProject` and keeps its `packagePrefix`. Its seven extension
+methods on `Package` are gone. `VectorGraphics-Documentation` keeps what a project cannot share:
+`VGFontRouteMap`, `VGFontRouteRecording`, `VGFontHandOff` and the *Object graph* tab on
+`VGScaledFont` and `VGFontManager`.
+
+Nothing references `VGDocumentation` any more — it is found through `allSubclasses` — so
+`VGFontArchitectureTest >> testThisProjectDeclaresItselfToArchDoc` pins the declaration. Without it
+the class could be deleted and the only symptom would be four tabs quietly gone from every package
+of the project.
+
+### D6 — two gates of ArchDoc's own suite widened (done)
+
+`ArchDocArtefactTest >> viewMethodsOf:` reads both sides, and
+`testEveryClassHasASampleInstanceExample` matches the instance side of what an example answers. A
+class that is never instantiated — a declaration read through `allSubclasses` — carries its view on
+the metaclass and its example answers a class, which is also where a view explaining a rule of the
+whole hierarchy belongs.
+
+### What Phase D cost
+
+Four tests in `ArchDocProjectTest`, one in `VGFontArchitectureTest`, one new class, one new example
+class, one view. `ArchDoc-Tests` 120, `VectorGraphics-Documentation-Tests` 29, `VGArchitectureTest`
+79, all green. No new dependency: the moved methods name only classes of the package they moved
+into.
+
+## 8. Acceptance, per unit
 
 No unit is done until all of this holds:
 
@@ -366,7 +438,7 @@ No unit is done until all of this holds:
 `ArchDoc-Tests` must be green at the end of every unit, and `VectorGraphics-Documentation-Tests`
 and `VGArchitectureTest` at the end of every unit that touches VectorGraphics.
 
-## 8. Deferred, with the condition that would start it
+## 9. Deferred, with the condition that would start it
 
 - **Mermaid or SVG export.** Start it when something outside the image has to read a diagram — a
   README, the book, a pull request. Write it as text out of `ArchDocGraph`, not as a viewer.
@@ -375,11 +447,13 @@ and `VGArchitectureTest` at the end of every unit that touches VectorGraphics.
 - **A route view traced from a real run** (`AlgoTrace`, MetaLinks). Start it only after two or three
   real component diagrams have been read and found useful. It is the largest piece of new machinery
   in either plan and the least proven.
-- **PharoVulkan.** After the font route is documented end to end.
+- **PharoVulkan.** Started on 2026-11-30, on the compile route — `PharoVulkan-Compiler` first, its
+  SPIRV package in a later slice. The plan is `doc/ARCHDOC-PLAN.md` of that project; Phase D above
+  is what had to happen in ArchDoc before it could begin.
 - **Anything from archify's delivery chrome** — HTML viewer, story video, share cards, route cards,
   presentation stage. Start it when a reader without a Pharo image has to be served, and not before.
 
-## 9. Cost and benefit, stated plainly
+## 10. Cost and benefit, stated plainly
 
 All three phases are built. They came to roughly the estimate — three and a half to four sessions of
 the usual cycle — with no new external dependency beyond Roassal, which was already pinned, and no

@@ -32,8 +32,8 @@ ArchDocExampleMap class >> components [
 			'the two classes that declare a holding of the subject' ) .
 		#( 'Examples'
 			#( #ArchDocModelExamples #ArchDocRelationExamples #ArchDocRendererExamples
-				#ArchDocComponentExamples #ArchDocReadingOrderExamples #ArchDocBrokenSubject
-				#ArchDocNoSuchClass )
+				#ArchDocComponentExamples #ArchDocReadingOrderExamples #ArchDocProjectExamples
+				#ArchDocBrokenSubject #ArchDocNoSuchClass )
 			'the runnable examples a reader clicks' ) }
 ]
 

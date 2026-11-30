@@ -99,10 +99,12 @@ ArchDocArtefactTest >> testEveryClassHasAClassComment [
 ArchDocArtefactTest >> testEveryClassHasASampleInstanceExample [
 	"A reader meets these classes from the browser, so each one must have an object to click. An
 	 abstract class is met through an instance of one of its subclasses, which is the only object
-	 it can have."
+	 it can have. A class that is never instantiated — a declaration read through allSubclasses —
+	 is met through the subclass itself, so the example answers a class and the instance side of
+	 what it answers is what has to match."
 
 	| classes |
-	classes := self sampleInstances collect: [ :each | each class ].
+	classes := self sampleInstances collect: [ :each | each class instanceSide ].
 	self documentedClasses do: [ :each |
 		self
 			assert: (classes anySatisfy: [ :sampled | sampled includesBehavior: each ])
@@ -147,7 +149,11 @@ ArchDocArtefactTest >> testEveryViewTakesThePresenterBuilder [
 
 { #category : 'accessing' }
 ArchDocArtefactTest >> viewMethodsOf: aClass [
-	^ aClass methods select: [ :each |
-		each pragmas anySatisfy: [ :pragma |
-			pragma selector = #inspectorPresentationOrder:title: ] ]
+	"Both sides. A class whose whole protocol is class-side — a declaration read through
+	 allSubclasses, never instantiated — carries its view on the metaclass, which is also where
+	 a view explaining a rule of the whole hierarchy belongs."
+
+	^ (aClass methods , aClass class methods) select: [ :each |
+		  each pragmas anySatisfy: [ :pragma |
+			  pragma selector = #inspectorPresentationOrder:title: ] ]
 ]

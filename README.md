@@ -20,10 +20,50 @@ From those declarations ArchDoc generates:
 
 | Package | Holds |
 |---|---|
-| `ArchDoc-Core` | The model: relations, edges, graphs, the object graph and the checker. No UI dependency. |
-| `ArchDoc-Roassal` | The renderers of the class diagram and the object graph. |
+| `ArchDoc-Core` | The model: relations, edges, graphs, the object graph and the checker. The project declaration, and the gates and the *Where to start* tab on Pharo's `Package`. No graphics library. |
+| `ArchDoc-Roassal` | The renderers of the class diagram, the component diagram and the object graph, and the three drawn tabs on Pharo's `Package`. |
 | `ArchDoc-Examples` | One `<sampleInstance>` example per class of the library. |
 | `ArchDoc-Tests` | The suite. |
+
+## Declaring a project
+
+A project is documented by subclassing `ArchDocProject` and answering the prefix its package names
+share. That is the whole declaration: ArchDoc finds it through `allSubclasses`, so nothing has to be
+registered and nothing has to be loaded first.
+
+```smalltalk
+ArchDocProject << #MyProjectDocumentation
+	package: 'MyProject-Documentation'
+```
+
+```smalltalk
+MyProjectDocumentation class >> packagePrefix
+
+	^ 'MyProject'
+```
+
+With that in the image, every package whose name begins with `MyProject` offers four tabs in the
+inspector:
+
+| Order | Tab | Reads |
+|---|---|---|
+| 80 | *Neighbours* | the project drawn whole, this package filled apart from the rest, a forbidden edge in red |
+| 85 | *Components* | the parts the component map claiming this package declares |
+| 90 | *Architecture* | the declarations of this package, class by class |
+| 95 | *Where to start* | those classes in reading order, the manifest's entry points at the head |
+
+The tabs are ArchDoc's own extension methods on Pharo's `Package` — three in `ArchDoc-Roassal`,
+*Where to start* in `ArchDoc-Core`. A documented project must not define them itself: a method on
+`Package` exists once in an image, so a second project defining one would collide with it rather
+than add one, and the gate of whichever package loaded last would answer for both projects.
+
+Two packages are documented in one image by declaring two projects. `ArchDocProject class >>
+projects` sorts the longest prefix first, so a project whose prefix extends another's claims its own
+packages. Inspect `ArchDocProject` and read its *Declared projects* tab to see which declarations an
+image holds and the packages each one really claims.
+
+A package no declared project claims is offered nothing at all, which is why opening `Kernel` shows
+no ArchDoc tab.
 
 ## Loading
 
