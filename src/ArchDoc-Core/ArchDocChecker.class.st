@@ -30,7 +30,8 @@ Class {
 	#instVars : [
 		'model',
 		'samplePackageName',
-		'exampleRun'
+		'exampleRun',
+		'sampleClasses'
 	],
 	#category : 'ArchDoc-Core-Checking',
 	#package : 'ArchDoc-Core',
@@ -299,6 +300,13 @@ ArchDocChecker >> oneViolationOf: aRelation holding: anotherObject in: anObject 
 				saying: 'holds a ' , anotherObject class name ]
 ]
 
+{ #category : 'accessing' }
+ArchDocChecker >> packageName [
+	"The package I read, by name. A reader of a findings table asks me rather than the model."
+
+	^ model packageName
+]
+
 { #category : 'private' }
 ArchDocChecker >> packageNameOf: aClass [
 	"A class the image holds but no package claims answers an empty name, which matches no rule."
@@ -308,28 +316,46 @@ ArchDocChecker >> packageNameOf: aClass [
 		ifNotNil: [ :each | each name asString ]
 ]
 
-{ #category : 'private' }
+{ #category : 'reading' }
 ArchDocChecker >> runExamplesCollectingFailures [
-	"Run every batch example of the samples package once, and answer the objects it answered
-	 along with the failures it raised, as objects -> failures. One run serves both answers, so
-	 an example is never run twice in a reading."
+	"Run every batch example of the holders I was told to read once, and answer the objects it
+	 answered along with the failures it raised, as objects -> failures. One run serves both
+	 answers, so an example is never run twice in a reading."
 
 	| answered failures |
 	answered := OrderedCollection new.
 	failures := OrderedCollection new.
-	self samplePackage definedClasses do: [ :each |
+	self sampleClasses do: [ :each |
 		each class methods do: [ :method |
 			(self isBatchExample: method) ifTrue: [
 				[ answered add: (each perform: method selector) ]
 					on: Error
 					do: [ :error |
 						failures add: (ArchDocFinding
-							kind: #brokenExample
-							subject: method
-							explanation: each name , '>>' , method selector
-								, ' cannot run: ' , error class name , ', '
-								, error messageText asString) ] ] ] ].
+								 kind: #brokenExample
+								 subject: method
+								 explanation: each name , '>>' , method selector
+									 , ' cannot run: ' , error class name , ', '
+									 , error messageText asString) ] ] ] ].
 	^ answered -> failures
+]
+
+{ #category : 'accessing' }
+ArchDocChecker >> sampleClasses [
+	"The example holders whose class-side examples I run. By default every class of the samples
+	 package, which is the whole of it when a package keeps its own examples beside it."
+
+	^ sampleClasses ifNil: [ self samplePackage definedClasses ]
+]
+
+{ #category : 'accessing' }
+ArchDocChecker >> sampleClasses: aCollection [
+	"Read the examples of these holders alone. A project that keeps every example of every one
+	 of its packages in one examples package says here which holders belong to the package being
+	 read, so that reading one package does not run an example that drives a device or opens a
+	 window."
+
+	sampleClasses := aCollection
 ]
 
 { #category : 'checking' }

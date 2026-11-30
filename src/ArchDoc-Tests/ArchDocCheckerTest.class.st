@@ -24,6 +24,25 @@ ArchDocCheckerTest >> testACacheOfManyMayRememberThatThereIsNothingToHold [
 ]
 
 { #category : 'tests' }
+ArchDocCheckerTest >> testACheckerToldWhichExampleHoldersToReadReadsThoseAlone [
+	"A project that keeps the examples of every one of its packages in a single examples package
+	 must be able to say which holders belong to the package being read: the alternative is
+	 running examples of unrelated packages, which may drive a device or a window. Told the whole
+	 package, a checker reads what it reads by default; told no holder, it reads no sample."
+
+	| default told |
+	default := self checkerOnTheExamples.
+	told := self checkerOnTheExamples.
+	told sampleClasses: default samplePackage definedClasses.
+	self
+		assert: told sampleInstances size
+		equals: default sampleInstances size.
+	told := self checkerOnTheExamples.
+	told sampleClasses: #( ).
+	self assert: told sampleInstances asArray equals: #( )
+]
+
+{ #category : 'tests' }
 ArchDocCheckerTest >> testAClassSideCacheHoldingTheWrongKindIsReported [
 	"What a class keeps for the session is read from the class object itself. An unbuilt cache is
 	 absent and no violation; a built one holding the wrong kind of object is one."

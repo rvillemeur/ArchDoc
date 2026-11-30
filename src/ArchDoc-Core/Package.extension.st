@@ -1,6 +1,19 @@
 Extension { #name : 'Package' }
 
 { #category : '*ArchDoc-Core' }
+Package >> archDocChecker [
+	"Extension of Pharo's Package: a reading of me — what my classes declare, what my examples
+	 hold against those declarations, and the arrows my manifest forbids — or nil when no
+	 declared project claims me. A project documenting itself reaches a checker through this
+	 message, so that its examples package names no class of this library and keeps loading in
+	 an image where this library is absent."
+
+	^ self isDocumentedByThisProject
+		  ifTrue: [ ArchDocChecker onPackageNamed: self name ]
+		  ifFalse: [ nil ]
+]
+
+{ #category : '*ArchDoc-Core' }
 Package >> archDocComponentMap [
 	"Extension of Pharo's Package: the map claiming me, or nil. A package belongs to one map:
 	 two maps claiming it would draw two pictures of the same classes, and a reader would have

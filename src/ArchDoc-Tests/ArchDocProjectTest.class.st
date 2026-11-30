@@ -21,6 +21,20 @@ ArchDocProjectTest >> declaredProjectsTabIsActiveOn: aDeclaration [
 ]
 
 { #category : 'tests' }
+ArchDocProjectTest >> testADocumentedPackageAnswersACheckerOfItself [
+	"The reading of one package, reached from the package itself. An example of a project that
+	 documents itself must be able to answer a checker without naming a class of this library,
+	 or its examples package would stop loading in an image where this library is absent.
+	 A package no declared project claims answers no checker, by the same rule as the tabs."
+
+	| core kernel |
+	core := Smalltalk packageOrganizer packageNamed: 'ArchDoc-Core'.
+	kernel := Smalltalk packageOrganizer packageNamed: 'Kernel'.
+	self assert: core archDocChecker packageName equals: 'ArchDoc-Core'.
+	self assert: kernel archDocChecker isNil
+]
+
+{ #category : 'tests' }
 ArchDocProjectTest >> testADocumentedPackageAnswersTheProjectThatClaimsIt [
 	"The two questions every tab installed on Pharo's own Package class is gated by. A package
 	 of a declared project is entitled to an answer and reads its own project's graph; a package
