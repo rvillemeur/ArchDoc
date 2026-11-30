@@ -445,22 +445,40 @@ ArchDocChecker >> unresolvedRelations [
 				, each targetName , ', which nothing in this image answers' ]
 ]
 
-{ #category : 'private' }
-ArchDocChecker >> violationOf: aRelation in: anObject [
-	"Read the slot the role names, by reflection rather than by sending the accessor, so a class
-	 that hides what it holds is read too, and nothing is built by the reading."
+{ #category : 'reading' }
+ArchDocChecker >> valueOf: aRelation in: anObject ifNeither: aBlock [
+	"What anObject holds for the role of aRelation: the slot of that name when it has one,
+	 otherwise the answer of the accessor of that name, and aBlock's value when it has neither.
+	 The slot is read first, because reading a slot builds nothing and an unbuilt cache must read
+	 as absent rather than be built by the reading."
 
-	| slot value |
+	^ (anObject class allSlots
+		   detect: [ :each | each name = aRelation role asString ]
+		   ifNone: [ nil ])
+		  ifNotNil: [ :slot | slot read: anObject ]
+		  ifNil: [
+			  ((anObject class canUnderstand: aRelation role) and: [
+				   (anObject class lookupSelector: aRelation role) numArgs = 0 ])
+				  ifTrue: [ anObject perform: aRelation role ]
+				  ifFalse: aBlock ]
+]
+
+{ #category : 'reading' }
+ArchDocChecker >> violationOf: aRelation in: anObject [
+	"Read what the role names, by reflection where the role is a slot, so a class that hides what
+	 it holds is read too and nothing is built by the reading. An accessor named unlike the slot
+	 it reads is sent instead: the declaration sits on that accessor, and skipping it would pass
+	 every renamed accessor in silence. A role that is neither is left alone — a class-side table
+	 may name a slot of the instances rather than of the class."
+
+	| value |
+	value := self valueOf: aRelation in: anObject ifNeither: [ ^ nil ].
 	aRelation isTargetLoaded ifFalse: [ ^ nil ].
-	slot := anObject class allSlots
-		detect: [ :each | each name = aRelation role asString ]
-		ifNone: [ ^ nil ].
-	value := slot read: anObject.
 	value ifNil: [
 		^ aRelation isCache
-			ifTrue: [ nil ]
-			ifFalse: [ self finding: aRelation in: anObject saying: 'holds nothing' ] ].
+			  ifTrue: [ nil ]
+			  ifFalse: [ self finding: aRelation in: anObject saying: 'holds nothing' ] ].
 	^ aRelation isToMany
-		ifTrue: [ self manyViolationOf: aRelation holding: value in: anObject ]
-		ifFalse: [ self oneViolationOf: aRelation holding: value in: anObject ]
+		  ifTrue: [ self manyViolationOf: aRelation holding: value in: anObject ]
+		  ifFalse: [ self oneViolationOf: aRelation holding: value in: anObject ]
 ]

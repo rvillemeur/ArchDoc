@@ -71,6 +71,18 @@ ArchDocCheckerTest >> testADeclarationNamingAnUnloadedClassIsReported [
 ]
 
 { #category : 'tests' }
+ArchDocCheckerTest >> testADeclarationOnAnAccessorNamedUnlikeItsSlotIsReadAgainstTheSample [
+	"A declaration sits on the accessor, and an accessor is often named for what it answers
+	 rather than for the slot it reads. Reading the slot the role names finds nothing in that
+	 case, and a check that stops there passes every renamed accessor in silence, which is worse
+	 than no check: it reads as a gate and is none."
+
+	| findings |
+	findings := self checkerOnTheExamples sampleInstanceViolations.
+	self assert: (findings anySatisfy: [ :each | each subject role = #exposedNeighbour ])
+]
+
+{ #category : 'tests' }
 ArchDocCheckerTest >> testAReferenceTheManifestForbidsIsReported [
 	"ManifestArchDocExamples forbids reaching ArchDoc-Core, and the examples reach it everywhere."
 

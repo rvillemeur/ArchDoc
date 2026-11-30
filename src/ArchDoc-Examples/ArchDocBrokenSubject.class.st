@@ -5,6 +5,7 @@ What is wrong with me:
 
 - `partner` declares the opposite role `#nobody`, which `ArchDocDeclaredSubject` does not declare. A declared opposite that the target does not answer is a lie about the shape of the graph.
 - `neighbour` declares one `ArchDocDeclaredSubject`, and my sample instance holds a `String` there instead. A declaration the live object contradicts is worse than no declaration.
+- `exposedNeighbour` does the same from an accessor named unlike the slot it reads, which is the case a checker reading slots alone passes in silence.
 
 Read me with `ArchDocCheckerTest`. Nothing but the checker and its tests should ever send to me.
 "
@@ -14,7 +15,8 @@ Class {
 	#instVars : [
 		'partner',
 		'neighbour',
-		'neighbours'
+		'neighbours',
+		'holdingUnderAnotherName'
 	],
 	#classInstVars : [
 		'keptSubject'
@@ -59,12 +61,23 @@ ArchDocBrokenSubject class >> resetKeptSubject [
 	keptSubject := nil
 ]
 
+{ #category : 'accessing' }
+ArchDocBrokenSubject >> exposedNeighbour [
+	"An accessor whose name is not the name of the slot it reads, declaring one
+	 ArchDocDeclaredSubject while my sample holds a String there. Reading the slot named by the
+	 role finds nothing here, so a checker that only reads slots passes this in silence."
+
+	<archRelation: #one to: #ArchDocDeclaredSubject>
+	^ holdingUnderAnotherName
+]
+
 { #category : 'initialization' }
 ArchDocBrokenSubject >> initialize [
 	super initialize.
 	partner := ArchDocDeclaredSubject new.
 	neighbour := self wrongKindOfNeighbour.
-	neighbours := Array with: ArchDocDeclaredSubject new with: nil
+	neighbours := Array with: ArchDocDeclaredSubject new with: nil.
+	holdingUnderAnotherName := self wrongKindOfNeighbour
 ]
 
 { #category : 'accessing' }
